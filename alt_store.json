@@ -11,6 +11,15 @@
       "localizedDescription": "Bangumi for iOS",
       "versions": [
         {
+          "version": "8.42.4",
+          "buildVersion": "1",
+          "date": "2026-12-02T13:24:49Z",
+          "downloadURL": "https://github.com/czy0729/Bangumi/releases/download/8.42.4/bangumi_v8.42.4.ipa",
+          "size": 30154735,
+          "sha256": "86cf59dcc8d82f3ce5a4fc9448c01ef35f2116d9847a87445832f08d9d18a336",
+          "localizedDescription": "[图文说明](https://www.yuque.com/chenzhenyu-k0epm/znygb4/osqdpz?singleDoc)\r\n\r\n[蓝奏云 v8a APK](https://czy0729.lanzoub.com/iF4Ib4i6duah)（要切换到电脑 UA 访问才能支持不登录下载）\r\n\r\n[v8a APK、IPA] 手动点击下方 Assets\r\n\r\n## 8.42.4 - 2026/12/02\r\n\r\n### 修复\r\n- [x] [进度] 修复了非动画类型的条目，列表项星星收藏按钮难以点击的问题\r\n- [x] [进度] 修复了条目收藏管理框非非动画类型的条目，状态切换难以点击的问题\r\n\r\n## 8.42.3 - 2026/11/27\r\n\r\n### 修复\r\n- [x] [安卓] 修复 11/26 之后登录无法成功的问题（Passkey 登录在这个版本之后未验证是否还可行，iOS 版仍在想办法修复，所以暂时不要随便登出，进度页下拉刷新通常就能重新授权）"
+        },
+        {
           "version": "8.42.3",
           "buildVersion": "1",
           "date": "2026-11-22T17:22:01Z",
