@@ -8,6 +8,8 @@ services:
     image: bangumi-android-dev:local
     pull_policy: never
     platform: linux/amd64
+    # Keep standalone Compose runs non-root too.
+    user: dev
     working_dir: /repo
     init: true
     cap_drop: [ALL]

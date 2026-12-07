@@ -3,7 +3,7 @@
   "dockerComposeFile": "../docker/compose.yml",
   "service": "dev",
   "workspaceFolder": "/repo",
-  "remoteUser": "dev",
+  "containerUser": "dev",
   "updateRemoteUserUID": false,
   "initializeCommand": ["bash", "${localWorkspaceFolder}/docker/devcontainer-host.sh"],
   "postCreateCommand": "/usr/local/bin/bangumi init",

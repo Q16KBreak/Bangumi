@@ -17,7 +17,7 @@ ARG RUST_VERSION=1.100.0
 ARG CARGO_NDK_VERSION=4.1.2
 ARG OPENSSL_VERSION=4.0.1
 
-# 系统工具 / JDK：其余下载阶段仅继承这层，而不互相依赖。
+# 工具链下载、解包和 SDK 安装所需的公共依赖。
 FROM --platform=linux/amd64 ${BASE_IMAGE} AS base
 ARG JDK_VERSION
 SHELL ["/bin/bash", "-Eeuo", "pipefail", "-c"]
@@ -29,8 +29,7 @@ RUN --mount=type=cache,id=bangumi-android-apt-cache,target=/var/cache/apt,sharin
     rm -f /etc/apt/apt.conf.d/docker-clean \
     && apt-get update \
     && apt-get install -y --no-install-recommends \
-       bash build-essential ca-certificates curl git "openjdk-${JDK_VERSION}-jdk-headless" \
-       perl pkg-config python3 unzip util-linux xz-utils zip
+       bash ca-certificates curl "openjdk-${JDK_VERSION}-jdk-headless" unzip xz-utils
 
 # Node
 FROM base AS node
@@ -113,6 +112,7 @@ ARG LOCAL_GID=1000
 ARG ANDROID_CMAKE
 ARG RUST_NDK_VERSION
 ARG RUST_VERSION
+ARG OPENSSL_VERSION
 ENV HOME=/home/dev \
     CARGO_HOME=/home/dev/.cargo \
     RUSTUP_HOME=/opt/rustup \
@@ -125,6 +125,7 @@ ENV HOME=/home/dev \
     XDG_CACHE_HOME=/home/dev/.cache \
     YARN_CACHE_FOLDER=/home/dev/.cache/yarn \
     EXPO_NO_TELEMETRY=1 \
+    BANGUMI_OPENSSL_VERSION=${OPENSSL_VERSION} \
     BANGUMI_BUILD_JOBS=4
 ENV PATH=/usr/local/bin:/opt/cargo/bin:/opt/android-sdk/cmdline-tools/latest/bin:/opt/android-sdk/platform-tools:/opt/android-sdk/cmake/${ANDROID_CMAKE}/bin:${JAVA_HOME}/bin:${PATH}
 
@@ -134,6 +135,8 @@ COPY --from=android-sdk --chown=${LOCAL_UID}:${LOCAL_GID} /opt/android-sdk/ /opt
 COPY --from=rust /opt/cargo/bin/ /opt/cargo/bin/
 COPY --from=rust /opt/rustup/ /opt/rustup/
 COPY --from=cargo-ndk /opt/cargo-ndk/ /opt/cargo/bin/
+COPY --from=openssl-source /opt/openssl-src/ /opt/openssl-src/
+
 RUN ln -s /opt/yarn/bin/yarn /usr/local/bin/yarn \
     && ln -s /opt/yarn/bin/yarnpkg /usr/local/bin/yarnpkg \
     && groupadd --force --gid "$LOCAL_GID" dev \
@@ -143,16 +146,18 @@ RUN ln -s /opt/yarn/bin/yarn /usr/local/bin/yarn \
        /home/dev/.gradle /home/dev/.cargo /home/dev/.cargo/registry /home/dev/.cargo/git \
        /home/dev/.cache /home/dev/.cache/yarn /home/dev/.android /repo
 
-COPY --from=openssl-source /opt/openssl-src/ /opt/openssl-src/
-ARG OPENSSL_VERSION
-ENV BANGUMI_OPENSSL_VERSION=${OPENSSL_VERSION}
-
 COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/bangumi-entrypoint
 COPY --chmod=0755 docker/develop.sh /usr/local/bin/bangumi
 COPY --chmod=0644 docker/build-rust.sh /usr/local/lib/bangumi/build-rust.sh
 COPY --chmod=0644 docker/prepare-project.cjs /usr/local/lib/bangumi/prepare-project.cjs
 
+# 容器内开发和项目编译才需要这些工具。
+RUN --mount=type=cache,id=bangumi-android-apt-cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,id=bangumi-android-apt-lists,target=/var/lib/apt/lists,sharing=locked \
+    apt-get update \
+    && apt-get install -y --no-install-recommends \
+       build-essential git perl pkg-config python3 util-linux zip
+
 WORKDIR /repo
-USER dev
 ENTRYPOINT ["/usr/local/bin/bangumi-entrypoint"]
 CMD ["workbench"]
